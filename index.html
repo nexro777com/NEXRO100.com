@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدیریت کلاس | Nexro</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#f3f5fa;
+  color:#20263a;
+  font-family:Tahoma,Arial,sans-serif;
+}
+
+header{
+  background:#fff;
+  padding:22px 16px;
+  border-bottom:1px solid #e8eaf0;
+}
+
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0;color:#7b8294;font-size:13px}
+
+main{max-width:900px;margin:auto;padding:16px}
+
+.card{
+  background:white;
+  padding:18px;
+  border-radius:17px;
+  margin-bottom:16px;
+  box-shadow:0 4px 20px #20263a08;
+}
+
+h2{font-size:17px;margin:0 0 16px}
+
+label{
+  display:block;
+  font-size:13px;
+  margin-bottom:7px;
+  color:#656d80;
+}
+
+input,select,textarea{
+  width:100%;
+  border:1px solid #dfe3ed;
+  border-radius:10px;
+  padding:12px;
+  font:inherit;
+  font-size:14px;
+  background:#fff;
+  color:#20263a;
+  outline:none;
+}
+
+input:focus,select:focus{
+  border-color:#5865e8;
+}
+
+.field{margin-bottom:14px}
+
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 15px;
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.primary{background:#5865e8;color:white}
+.secondary{background:#eef0ff;color:#4b57d5}
+.danger{background:#fff0f0;color:#d34d4d}
+
+button:active{transform:scale(.98)}
+
+.student{
+  border:1px solid #e8eaf0;
+  border-radius:13px;
+  padding:14px;
+  margin-bottom:12px;
+}
+
+.student-top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.student-top input{flex:1;min-width:0}
+
+.student-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.reason{margin-top:12px}
+.hidden{display:none!important}
+
+.student-actions{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:10px;
+}
+
+.summary{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:16px;
+}
+
+.stat{
+  background:#f4f5ff;
+  padding:12px 6px;
+  border-radius:12px;
+  text-align:center;
+}
+
+.stat strong{
+  display:block;
+  font-size:22px;
+  color:#5865e8;
+}
+
+.stat span{font-size:11px;color:#747b8e}
+
+.report{
+  background:#f7f8fb;
+  border:1px solid #e8eaf0;
+  padding:14px;
+  border-radius:12px;
+  white-space:pre-wrap;
+  line-height:2;
+  font-size:13px;
+  min-height:100px;
+  overflow-wrap:anywhere;
+}
+
+footer{
+  text-align:center;
+  color:#a0a5b3;
+  font-size:12px;
+  padding:12px 16px 28px;
+}
+
+@media(min-width:600px){
+  main{padding:24px}
+  .student-grid{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>مدیریت کلاس</h1>
+  <p>سامانه حضور و غیاب و ثبت نمرات دانش‌آموزان</p>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2>اطلاعات کلاس</h2>
+
+    <div class="field">
+      <label for="className">نام کلاس</label>
+      <input id="className" placeholder="مثلاً کلاس هفتم الف">
+    </div>
+
+    <div class="field">
+      <label for="lesson">نام درس</label>
+      <input id="lesson" placeholder="مثلاً عربی">
+    </div>
+
+    <div class="field">
+      <label for="date">تاریخ</label>
+      <input id="date" type="date">
+    </div>
+
+    <button class="secondary" onclick="addStudent()">
+      + افزودن دانش‌آموز
+    </button>
+  </section>
+
+  <section class="card">
+    <h2>لیست دانش‌آموزان</h2>
+
+    <div class="summary">
+      <div class="stat">
+        <strong id="total">0</strong>
+        <span>کل دانش‌آموزان</span>
+      </div>
+
+      <div class="stat">
+        <strong id="presentCount">0</strong>
+        <span>حاضر</span>
+      </div>
+
+      <div class="stat">
+        <strong id="absentCount">0</strong>
+        <span>غایب</span>
+      </div>
+    </div>
+
+    <div id="students"></div>
+
+    <button class="primary" onclick="addStudent()" style="width:100%">
+      + افزودن دانش‌آموز جدید
+    </button>
+  </section>
+
+  <section class="card">
+    <h2>دریافت گزارش</h2>
+
+    <div class="field">
+      <label>گزارش آماده ارسال</label>
+      <div id="report" class="report">
+        برای دریافت گزارش، ابتدا اطلاعات کلاس را وارد کنید.
+      </div>
+    </div>
+
+    <button class="primary" onclick="copyReport()" style="width:100%">
+      دریافت گزارش و کپی متن
+    </button>
+
+    <p id="copyMessage" style="color:#29966a;font-size:12px"></p>
+  </section>
+
+</main>
+
+<footer>
+  ساخت سایت و آنلاین کردن: nexro
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let students = [];
+let nextId = 1;
+
+function addStudent(name = "") {
+  students.push({
+    id: nextId++,
+    name,
+    status: "present",
+    grade: "20",
+    reasonType: "none",
+    customReason: ""
+  });
+
+  render();
+  save();
+}
+
+function removeStudent(id) {
+  students = students.filter(s => s.id !== id);
+  render();
+  save();
+}
+
+function updateStudent(id, key, value) {
+  const student = students.find(s => s.id === id);
+  if (!student) return;
+
+  student[key] = value;
+
+  if (key === "status") {
+    student.grade = value === "present" ? "20" : "0";
+  }
+
+  if (key === "reasonType" && value !== "custom") {
+    student.customReason = "";
+  }
+
+  save();
+
+  if (key === "status" || key === "reasonType") {
+    render();
+  }
+
+  updateSummary();
+}
+
+function render() {
+  const container = $("students");
+  container.innerHTML = "";
+
+  students.forEach(student => {
+    const div = document.createElement("div");
+    div.className = "student";
+
+    div.innerHTML = `
+      <div class="student-top">
+        <input
+          placeholder="نام دانش‌آموز"
+          value="${escapeHTML(student.name)}"
+          aria-label="نام دانش‌آموز"
+          oninput="updateStudent(${student.id},'name',this.value)"
+        >
+      </div>
+
+      <div class="student-grid">
+
+        <div>
+          <label>وضعیت حضور</label>
+
+          <select
+            onchange="updateStudent(${student.id},'status',this.value)"
+          >
+            <option value="present"
+              ${student.status === "present" ? "selected" : ""}>
+              حاضر
+            </option>
+
+            <option value="absent"
+              ${student.status === "absent" ? "selected" : ""}>
+              غایب
+            </option>
+          </select>
+        </div>
+
+        <div>
+          <label>نمره از ۲۰</label>
+
+          <select
+            onchange="updateStudent(${student.id},'grade',this.value)"
+          >
+            ${Array.from({length:21},(_,i)=>`
+              <option
+                value="${i}"
+                ${String(student.grade)===String(i)?"selected":""}
+              >
+                ${i}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+
+        <div class="${student.status === "absent" ? "" : "hidden"}">
+          <label>دلیل غیبت</label>
+
+          <select
+            onchange="updateStudent(${student.id},'reasonType',this.value)"
+          >
+            <option value="none"
+              ${student.reasonType === "none" ? "selected" : ""}>
+              دلیلی وجود ندارد
+            </option>
+
+            <option value="sick"
+              ${student.reasonType === "sick" ? "selected" : ""}>
+              مریض بوده
+            </option>
+
+            <option value="custom"
+              ${student.reasonType === "custom" ? "selected" : ""}>
+              دلیل را وارد کنید
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+      ${student.status === "absent" && student.reasonType === "custom" ? `
+        <div class="reason">
+          <label>توضیح دلیل غیبت</label>
+
+          <input
+            placeholder="دلیل غیبت را بنویسید"
+            value="${escapeHTML(student.customReason)}"
+            oninput="updateStudent(${student.id},'customReason',this.value)"
+          >
+        </div>
+      ` : ""}
+
+      <div class="student-actions">
+        <button class="danger" onclick="removeStudent(${student.id})">
+          حذف دانش‌آموز
+        </button>
+      </div>
+    `;
+
+    container.appendChild(div);
+  });
+
+  updateSummary();
+}
+
+function updateSummary() {
+  $("total").textContent = students.length;
+
+  $("presentCount").textContent =
+    students.filter(s => s.status === "present").length;
+
+  $("absentCount").textContent =
+    students.filter(s => s.status === "absent").length;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function getReport() {
+  const className = $("className").value.trim() || "نامشخص";
+  const lesson = $("lesson").value.trim() || "نامشخص";
+  const date = $("date").value || "نامشخص";
+
+  const present = students.filter(s => s.status === "present");
+  const absent = students.filter(s => s.status === "absent");
+
+  let text = `گزارش حضور و غیاب کلاس\n`;
+  text += `کلاس: ${className}\n`;
+  text += `درس: ${lesson}\n`;
+  text += `تاریخ: ${date}\n`;
+  text += `تعداد دانش‌آموزان: ${students.length}\n`;
+  text += `تعداد حاضر: ${present.length}\n`;
+  text += `تعداد غایب: ${absent.length}\n`;
+  text += `\n--------------------\n\n`;
+
+  text += `دانش‌آموزان حاضر:\n`;
+
+  if (present.length === 0) {
+    text += "موردی وجود ندارد.\n";
+  }
+
+  present.forEach(s => {
+    text += `${s.name || "بدون نام"} | حاضر | نمره: ${s.grade}\n`;
+  });
+
+  text += `\nدانش‌آموزان غایب:\n`;
+
+  if (absent.length === 0) {
+    text += "موردی وجود ندارد.\n";
+  }
+
+  absent.forEach(s => {
+    let reason = "دلیلی وجود ندارد";
+
+    if (s.reasonType === "sick") {
+      reason = "مریض بوده";
+    }
+
+    if (s.reasonType === "custom") {
+      reason = s.customReason.trim() || "دلیل وارد نشده";
+    }
+
+    text += `${s.name || "بدون نام"} | غایب | نمره: ${s.grade}\n`;
+    text += `دلیل غیبت: ${reason}\n`;
+  });
+
+  text += `\nساخت سایت و آنلاین کردن: nexro`;
+
+  return text;
+}
+
+async function copyReport() {
+  const text = getReport();
+
+  $("report").textContent = text;
+
+  try {
+    await navigator.clipboard.writeText(text);
+
+    $("copyMessage").textContent =
+      "گزارش کپی شد. می‌توانید آن را ارسال کنید.";
+
+  } catch {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const textarea = document.createElement("textarea");
+
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+
+  document.body.appendChild(textarea);
+  textarea.select();
+
+  try {
+    document.execCommand("copy");
+
+    $("copyMessage").textContent =
+      "گزارش کپی شد. می‌توانید آن را ارسال کنید.";
+
+  } catch {
+    $("copyMessage").textContent =
+      "متن گزارش را انتخاب و کپی کنید.";
+  }
+
+  document.body.removeChild(textarea);
+}
+
+function save() {
+  const data = {
+    students,
+    nextId,
+    className: $("className").value,
+    lesson: $("lesson").value,
+    date: $("date").value
+  };
+
+  localStorage.setItem("nexroClassData", JSON.stringify(data));
+}
+
+function load() {
+  const saved = localStorage.getItem("nexroClassData");
+
+  if (!saved) {
+    addStudent();
+    return;
+  }
+
+  try {
+    const data = JSON.parse(saved);
+
+    students = Array.isArray(data.students) ? data.students : [];
+    nextId = data.nextId || 1;
+
+    $("className").value = data.className || "";
+    $("lesson").value = data.lesson || "";
+    $("date").value = data.date || "";
+
+    render();
+
+  } catch {
+    addStudent();
+  }
+}
+
+["className", "lesson", "date"].forEach(id => {
+  $(id).addEventListener("input", save);
+});
+
+load();
+</script>
+
+</body>
+</html>
